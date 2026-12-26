@@ -12,9 +12,10 @@ from aiogram.types import Message
 def generate_url_id(url: str):
     return hashlib.md5(url.encode()).hexdigest()
 
-unique_name = f"audio_{uuid.uuid4().hex}"
+
 
 async def download_audio_and_send(bot, chat_id, url, media_type):
+    unique_name = f"audio_{uuid.uuid4().hex}"
     ytdl_audio_opts = {
         "format": "bestaudio[ext=m4a]/bestaudio",
         "postprocessors": [{
@@ -23,7 +24,8 @@ async def download_audio_and_send(bot, chat_id, url, media_type):
                     "preferredquality": "256"
                 }],
         "outtmpl": f"downloads/%{unique_name}s.{'m4a'}",
-        "youtube": "player-client=web_embedded,web,tv"
+        "youtube": "player-client=web_embedded,web,tv",
+        "cookieefile": "cookies.txt"
     }
 
     try:
