@@ -19,7 +19,8 @@ async def main():
     load_dotenv()
     LOCAL_BOT_API_URL = os.getenv('LOCAL_BOT_API_URL')
     session = AiohttpSession(
-    api=TelegramAPIServer.from_base(LOCAL_BOT_API_URL))
+    api=TelegramAPIServer.from_base(LOCAL_BOT_API_URL),
+    timeout = 1800)
     bot = Bot(token=os.getenv('TOKEN'), session=session)
     logging.basicConfig(level=logging.INFO)
     dp = Dispatcher()

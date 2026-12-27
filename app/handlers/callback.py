@@ -5,7 +5,6 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram import Router, F, Bot
 from app.handlers.functions.video import download_videomedia_and_send, get_available_qualities
 from app.handlers.functions.audio import download_audio_and_send
-import app.handlers.state as s
 import app.keyboards.inline_keyboard as ik
 import app.url_storage as storage
 from app.keyboards.inline_builder import get_quality_keyboard, QualityCallback
@@ -49,13 +48,13 @@ async def format_selection(callback: CallbackQuery, bot: Bot):
         result = await asyncio.to_thread(get_available_qualities, url)
         if is_auto_quality_url(url):
             quality = max(result)
-            await callback.message.answer("ℹ️ Начинаю загрузку видео...")
+            await callback.message.edit_text("ℹ️ Начинаю загрузку видео...")
             await download_videomedia_and_send(bot, callback.message.chat.id, url, quality=int(quality), media_type='video')
         else:
-            await callback.message.answer("Выберите качество, в котором будет загружаться видео:", reply_markup=get_quality_keyboard(result, url_id))
+            await callback.message.edit_text("ℹ️ Выберите качество, в котором будет загружаться видео:", reply_markup=get_quality_keyboard(result, url_id))
 
     elif action == "audio":
-            await callback.message.answer("ℹ️ Начинаю загрузку аудио...")
+            await callback.message.edit_text("ℹ️ Начинаю загрузку аудио...")
             await download_audio_and_send(bot, callback.message.chat.id, url, media_type='audio')
 
 @cb.callback_query(QualityCallback.filter())
@@ -70,7 +69,7 @@ async def quality_selection(callback: CallbackQuery, callback_data: QualityCallb
         await callback.answer("❌ Ошибка: URL не найден!")
         return
     await callback.answer("✅ Подтвержденно!")
-    await callback.message.answer("ℹ️ Начинаю загрузку видео...")
+    await callback.message.edit_text("ℹ️ Начинаю загрузку видео...")
     await download_videomedia_and_send(bot, callback.message.chat.id, url, quality=int(quality), media_type='video')
 
     

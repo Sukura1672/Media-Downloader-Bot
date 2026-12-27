@@ -8,10 +8,15 @@ from aiogram.types import FSInputFile
 from pathlib import Path
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from aiogram.types import Message
+from aiogram.enums import ChatAction
+from contextlib import suppress
 
 def generate_url_id(url: str):
     return hashlib.md5(url.encode()).hexdigest()
 
+async def update_chat_audio_action(bot, chat_id):
+    while True:
+        await bot.send_chat_action(chat_id=chat_id, action=ChatAction.UPLOAD_VOICE)
 
 
 async def download_audio_and_send(bot, chat_id, url, media_type):
@@ -24,8 +29,7 @@ async def download_audio_and_send(bot, chat_id, url, media_type):
                     "preferredquality": "256"
                 }],
         "outtmpl": f"downloads/%{unique_name}s.{'m4a'}",
-        "youtube": "player-client=web_embedded,web,tv",
-        "cookieefile": "cookies.txt"
+        "youtube": "player-client=web_embedded,web,tv"
     }
 
     try:
@@ -46,17 +50,22 @@ async def download_audio_and_send(bot, chat_id, url, media_type):
         elapsed_time = end_time - start_time
         file_size = os.path.getsize(filename)
 
-        if file_size > 1_610_612_736:
-            await bot.send_message("❌ Ошибка: Файл слишком велик!")
 
-
-        try:
-            media_file = FSInputFile(filename)
-            if media_type == "audio":
+        
+        media_file = FSInputFile(filename)
+        if media_type == "audio":
+            try:
+                task = asyncio.create_task(update_chat_audio_action(chat_id, bot))
                 await bot.send_audio(chat_id, media_file, caption=f"✅ Готово!\n\n⏰ Время загрузки: {elapsed_time:.2f} секунд")
-        finally:
-            if os.path.exists(filename):
-                os.remove(filename)
+            finally:
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
+        
 
     except Exception as e:
         await bot.send_message(chat_id, f"Ошибка: {e}")
+
+    finally:
+        if os.path.exists(filename):
+            os.remove(filename)
